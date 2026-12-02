@@ -45,3 +45,10 @@ Copy `.env.example` to `.env.local` for Supabase settings.
 ## Design system
 
 Preview tokens and components at `/design-system` (development and test only; production returns 404). Inter is bundled locally via `@fontsource-variable/inter`, so builds need no network. Token notes (provisional, not freshly verified against Figma): `docs/design-tokens.md`.
+
+## Create travel intention (preview)
+
+`/travel-intentions/new` is a UI-only preview: input is validated with the shared Zod schema
+(`src/lib/travel-intention/schema.ts`) and a valid submission shows a demonstration state. **Nothing is saved or
+sent**, and there is no matching, authentication or database yet. All date/time rules use Asia/Kolkata (IST), never
+the browser's timezone. Dashboard, Explore, My Travel Plans and Profile are placeholders so navigation links resolve.
