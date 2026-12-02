@@ -74,9 +74,9 @@ test.describe("desktop 1440x1000", () => {
     await page.keyboard.press("Space");
     await expect(page.getByRole("switch", { name: "Flexible timing" })).toHaveAttribute("aria-checked", "true");
 
-    await page.getByRole("radio", { name: "± 1 hour" }).focus();
+    await page.getByRole("radio", { name: "1 hour" }).focus();
     await page.keyboard.press("ArrowRight");
-    await expect(page.getByRole("radio", { name: "± 2 hours" })).toBeChecked();
+    await expect(page.getByRole("radio", { name: "2 hours" })).toBeChecked();
 
     await page.getByRole("button", { name: "Increase" }).focus();
     await page.keyboard.press("Enter");
@@ -168,7 +168,7 @@ test.describe("mobile 375x812", () => {
     await expect(formAlert(page)).toBeVisible();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     await page.getByRole("switch", { name: "Flexible timing" }).click();
-    await expect(page.getByRole("radio", { name: "± 2 hours" })).toBeVisible();
+    await expect(page.getByRole("radio", { name: "2 hours" })).toBeVisible();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     await fillValid(page, "A very long destination name that should wrap instead of overflowing the narrow screen width");
     await submit(page).click();
@@ -221,3 +221,157 @@ for (const timezoneId of ["America/Los_Angeles", "Pacific/Kiritimati", "UTC"]) {
     });
   });
 }
+
+// ---- Regression tests for the visual-review fixes (#1-#9) ----
+
+test.describe("visual fixes: desktop 1440x1000", () => {
+  test.use({ viewport: { width: 1440, height: 1000 } });
+
+  test("#1 the primary action is fully inside the initial viewport", async ({ page }) => {
+    await page.goto(PATH);
+    const b = (await submit(page).boundingBox())!;
+    expect(b.y).toBeGreaterThan(0);
+    expect(b.y + b.height).toBeLessThanOrEqual(1000);
+    await expect(submit(page)).toBeInViewport({ ratio: 1 });
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+  });
+
+  test("#2 the how-it-works column is sticky and never overflows its sticky offset", async ({ page }) => {
+    await page.goto(PATH);
+    const column = page.getByRole("heading", { name: "How matching will work" }).locator("xpath=ancestor::section/..");
+    expect(await column.evaluate((el) => getComputedStyle(el).position)).toBe("sticky");
+    expect(await column.evaluate((el) => getComputedStyle(el).top)).toBe("32px");
+    // With the error summary the page is taller, so the column pins at 32px while the form scrolls.
+    await submit(page).click();
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    const top = await column.evaluate((el) => Math.round(el.getBoundingClientRect().top));
+    expect(top).toBeLessThanOrEqual(32);
+    expect(top).toBeGreaterThanOrEqual(0);
+  });
+
+  test("#3 Route and When columns share the same left and right edges", async ({ page }) => {
+    await page.goto(PATH);
+    const edge = async (id: string) => page.locator(id).evaluate((el) => ({ l: Math.round(el.getBoundingClientRect().left), r: Math.round(el.getBoundingClientRect().right) }));
+    const [from, dest, date, time] = [await edge("#ti-from"), await edge("#ti-to"), await edge("#ti-date"), await edge("#ti-time")];
+    expect(date).toEqual(from);
+    expect(time).toEqual(dest);
+  });
+
+  test("#4 date and time show their own icons above the field and muted empty text", async ({ page }) => {
+    await page.goto(PATH);
+    for (const id of ["#ti-date", "#ti-time"]) {
+      const input = page.locator(id);
+      expect(await input.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(100, 116, 139)"); // muted, like a placeholder
+      const icon = input.locator("xpath=preceding-sibling::span[1]");
+      expect(await icon.evaluate((el) => getComputedStyle(el).zIndex)).toBe("10"); // painted above the positioned input
+      await expect(icon.locator("svg")).toBeVisible();
+    }
+    await page.getByLabel("Travel date").fill(istDate(2));
+    await page.getByLabel("Departure time").fill("06:30");
+    for (const id of ["#ti-date", "#ti-time"]) {
+      expect(await page.locator(id).evaluate((el) => getComputedStyle(el).color)).toBe("rgb(15, 23, 42)"); // real value: primary text
+    }
+  });
+
+  test("#5 a focused invalid field keeps red border and outline", async ({ page }) => {
+    await page.goto(PATH);
+    await submit(page).click();
+    const dest = page.getByLabel("Destination", { exact: true });
+    await expect(dest).toBeFocused();
+    const style = await dest.evaluate((el) => { const s = getComputedStyle(el); return { border: s.borderTopColor, outline: s.outlineColor, width: s.outlineWidth }; });
+    expect(style.border).toBe("rgb(185, 28, 28)");
+    expect(style.outline).toBe("rgb(185, 28, 28)");
+    expect(parseFloat(style.width)).toBeGreaterThanOrEqual(2);
+    // valid + focused still uses the teal focus color
+    await page.getByLabel("Starting location").focus();
+    expect(await page.getByLabel("Starting location").evaluate((el) => getComputedStyle(el).borderTopColor)).toBe("rgb(13, 148, 136)");
+  });
+
+  test("#6 inline errors are 14px while helper text stays 12px", async ({ page }) => {
+    await page.goto(PATH);
+    await submit(page).click();
+    expect(await page.locator("#ti-to-message").evaluate((el) => getComputedStyle(el).fontSize)).toBe("14px");
+    expect(await page.locator("#ti-date-message").evaluate((el) => getComputedStyle(el).fontSize)).toBe("14px");
+    const helper = page.getByText("Either end can be VIT Vellore.");
+    expect(await helper.evaluate((el) => getComputedStyle(el).fontSize)).toBe("12px");
+  });
+
+  test("keyboard: every Tab stop on an input shows a visible focus ring (incl. the native picker buttons)", async ({ page }) => {
+    await page.goto(PATH);
+    await page.locator("#ti-from").focus();
+    const stops: string[] = [];
+    for (let i = 0; i < 12; i++) {
+      const r = await page.evaluate(() => {
+        const a = document.activeElement as HTMLElement;
+        const s = getComputedStyle(a);
+        return { id: a.id || a.tagName, isInput: a.tagName === "INPUT", style: s.outlineStyle, width: parseFloat(s.outlineWidth) };
+      });
+      if (r.isInput) {
+        expect(r.style, `no focus ring on tab stop #${i} (${r.id})`).not.toBe("none");
+        expect(r.width, r.id).toBeGreaterThanOrEqual(2);
+      }
+      stops.push(r.id);
+      await page.keyboard.press("Tab");
+    }
+    // date and time are each reached more than once (month/day/year + picker button); all of them are covered above
+    expect(stops.filter((s) => s === "ti-date").length).toBeGreaterThan(1);
+    expect(stops.filter((s) => s === "ti-time").length).toBeGreaterThan(1);
+  });
+
+  test("#9 desktop heading stays 32px", async ({ page }) => {
+    await page.goto(PATH);
+    expect(await page.getByRole("heading", { level: 1 }).evaluate((el) => getComputedStyle(el).fontSize)).toBe("32px");
+  });
+});
+
+test.describe("visual fixes: mobile 375x812", () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true });
+
+  test("#7 tab bar icons and labels align across items; accessible names unchanged", async ({ page }) => {
+    await page.goto(PATH);
+    const nav = page.getByRole("navigation", { name: "Primary" });
+    const items = await nav.getByRole("link").evaluateAll((links) =>
+      links.map((a) => ({ name: a.textContent, iconY: Math.round(a.querySelector("svg")!.getBoundingClientRect().top), labelY: Math.round(a.querySelector("span")!.getBoundingClientRect().top) })),
+    );
+    expect(items.map((i) => i.name)).toEqual(["Dashboard", "Explore", "My Travel Plans", "Profile"]);
+    expect(new Set(items.map((i) => i.iconY)).size).toBe(1);
+    expect(new Set(items.map((i) => i.labelY)).size).toBe(1);
+    await expect(nav.getByRole("link", { name: "My Travel Plans" })).toHaveAccessibleName("My Travel Plans");
+  });
+
+  test("#8 all three flexibility chips sit on one row, 44px+ tall, with no clipping", async ({ page }) => {
+    await page.goto(PATH);
+    await page.getByRole("switch", { name: "Flexible timing" }).click();
+    const chips = await page.getByRole("radio").evaluateAll((radios) =>
+      radios.map((r) => { const el = r.nextElementSibling as HTMLElement; const b = el.getBoundingClientRect(); return { top: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), right: Math.round(b.right), clipped: el.scrollWidth > el.clientWidth }; }),
+    );
+    expect(chips).toHaveLength(3);
+    expect(new Set(chips.map((c) => c.top)).size).toBe(1); // one row
+    for (const c of chips) { expect(c.h).toBeGreaterThanOrEqual(44); expect(c.w).toBeGreaterThanOrEqual(44); expect(c.clipped).toBe(false); expect(c.right).toBeLessThanOrEqual(375); }
+    // selecting each chip (with its check icon) must still fit
+    for (const name of ["30 min", "1 hour", "2 hours"]) {
+      await page.getByRole("radio", { name }).check({ force: true });
+      const sel = await page.getByRole("radio", { name }).evaluate((r) => { const el = r.nextElementSibling as HTMLElement; return { clipped: el.scrollWidth > el.clientWidth, top: Math.round(el.getBoundingClientRect().top) }; });
+      expect(sel.clipped, name).toBe(false);
+      expect(sel.top).toBe(chips[0].top);
+    }
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+  });
+
+  test("#9 mobile heading is 24px and stays on one line", async ({ page }) => {
+    await page.goto(PATH);
+    const h1 = page.getByRole("heading", { level: 1 });
+    expect(await h1.evaluate((el) => getComputedStyle(el).fontSize)).toBe("24px");
+    expect(await h1.evaluate((el) => Math.round(el.getBoundingClientRect().height))).toBeLessThanOrEqual(32);
+  });
+
+  test("bottom of the page clears the tab bar, in the error state too", async ({ page }) => {
+    await page.goto(PATH);
+    await submit(page).tap();
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    const bar = (await page.getByRole("navigation", { name: "Primary" }).boundingBox())!;
+    const last = (await page.getByText("Matching isn't live yet").boundingBox())!;
+    expect(last.y + last.height).toBeLessThanOrEqual(bar.y);
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+  });
+});

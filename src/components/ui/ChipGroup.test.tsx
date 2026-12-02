@@ -44,4 +44,19 @@ describe("ChipGroup", () => {
     render(<ChipGroup legend="Window" name="win" options={options} value="" onValueChange={() => {}} error="Pick one" />);
     expect(screen.getByRole("group", { name: "Window" })).toHaveAccessibleDescription("Pick one");
   });
+
+  it("renders the error at 14px", () => {
+    render(<ChipGroup legend="Window" name="win" options={options} value="" onValueChange={() => {}} error="Pick one" />);
+    expect(screen.getByText("Pick one").className).toContain("text-body-sm");
+  });
+
+  it("lets chips share a row equally on narrow screens (flex-1) and keeps a 44px height", () => {
+    render(<ChipGroup legend="Window" name="win" options={options} value="60" onValueChange={() => {}} />);
+    for (const radio of screen.getAllByRole("radio")) {
+      const label = radio.closest("label")!;
+      expect(label.className).toContain("flex-1");
+      expect(label.className).toContain("min-w-[4.5rem]");
+      expect(radio.nextElementSibling!.className).toContain("min-h-11");
+    }
+  });
 });

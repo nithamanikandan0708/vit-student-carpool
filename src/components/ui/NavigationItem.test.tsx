@@ -45,5 +45,8 @@ describe("NavigationItem", () => {
     rerender(<NavigationItem href="/p" orientation="vertical">P</NavigationItem>);
     expect(screen.getByRole("link").className).toContain("flex-col");
     expect(screen.getByRole("link").className).toContain("min-h-14");
+    // top-aligned so icons line up whether the label wraps to one line or two
+    expect(screen.getByRole("link").className).toContain("justify-start");
+    expect(screen.getByRole("link").className).not.toContain("justify-center");
   });
 });

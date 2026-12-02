@@ -30,7 +30,7 @@ export function ChipGroup({ legend, name, options, value, onValueChange, error, 
         {options.map((o) => {
           const checked = o.value === value;
           return (
-            <label key={o.value} className="relative cursor-pointer">
+            <label key={o.value} className="relative min-w-[4.5rem] flex-1 cursor-pointer sm:flex-none">
               <input
                 id={`${name}-${o.value}`}
                 type="radio"
@@ -42,7 +42,7 @@ export function ChipGroup({ legend, name, options, value, onValueChange, error, 
               />
               <span
                 className={[
-                  "inline-flex min-h-11 items-center gap-1 rounded-vit-full border px-4 text-label transition-colors",
+                  "flex min-h-11 items-center justify-center gap-1 rounded-vit-full border px-2 text-label transition-colors sm:inline-flex sm:px-4",
                   "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-line-focus",
                   checked
                     ? "border-line-focus bg-surface-accent-subtle text-content-accent"
@@ -57,7 +57,7 @@ export function ChipGroup({ legend, name, options, value, onValueChange, error, 
         })}
       </div>
       {error ? (
-        <p id={`${name}-error`} className="text-caption text-status-danger-text">
+        <p id={`${name}-error`} className="text-body-sm text-status-danger-text">
           {error}
         </p>
       ) : null}

@@ -25,7 +25,7 @@ export function NavigationItem({
       aria-current={selected ? "page" : undefined}
       className={[
         "flex w-full items-center rounded-vit-md transition-colors",
-        vertical ? "min-h-14 flex-col justify-center gap-1 px-1 py-2 text-label-sm" : "min-h-11 gap-3 px-4 py-3 text-label",
+        vertical ? "min-h-14 flex-col justify-start gap-1 px-1 py-2 text-label-sm" : "min-h-11 gap-3 px-4 py-3 text-label",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus",
         selected
           ? "bg-surface-accent-subtle text-content-accent"

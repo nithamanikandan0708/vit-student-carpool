@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { ChipGroup } from "@/components/ui/ChipGroup";
-import { FlagIcon, PinIcon, SwapIcon } from "@/components/ui/icons";
+import { CalendarIcon, ClockIcon, FlagIcon, PinIcon, SwapIcon } from "@/components/ui/icons";
 import { IconButton } from "@/components/ui/IconButton";
 import { Stepper } from "@/components/ui/Stepper";
 import { Switch } from "@/components/ui/Switch";
@@ -36,10 +36,24 @@ const FOCUS_TARGET: Record<TravelIntentionField, string> = {
   notes: "#ti-notes",
 };
 
+// Short labels so all three chips share one row at 375px; the legend says "earlier or later".
 const WINDOW_OPTIONS = FLEX_WINDOWS.map((m) => ({
   value: String(m),
-  label: m < 60 ? `± ${m} min` : `± ${m / 60} ${m === 60 ? "hour" : "hours"}`,
+  label: m < 60 ? `${m} min` : `${m / 60} ${m === 60 ? "hour" : "hours"}`,
 }));
+
+/** Route and When share one 3-column template (field | swap-width gutter | field) so edges line up. */
+const FIELD_ROW = "grid gap-4 sm:grid-cols-[minmax(0,1fr)_3rem_minmax(0,1fr)]";
+
+/**
+ * Date/time inputs: the native picker icon is stretched invisibly over the field (the whole field opens the
+ * picker) so our leading icon is the only one shown; empty values render muted like a placeholder.
+ */
+const PICKER_FIELD =
+  "relative data-[empty=true]:text-content-muted " +
+  "[&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 " +
+  "[&::-webkit-calendar-picker-indicator]:h-auto [&::-webkit-calendar-picker-indicator]:w-auto " +
+  "[&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0";
 
 const noopSubscribe = () => () => {};
 
@@ -47,7 +61,7 @@ function focusField(field: TravelIntentionField) {
   document.querySelector<HTMLElement>(FOCUS_TARGET[field])?.focus();
 }
 
-const card = "rounded-vit-lg border border-line-default bg-surface-page p-6 shadow-vit-card sm:p-8";
+const card = "rounded-vit-lg border border-line-default bg-surface-page p-6 shadow-vit-card";
 
 export function TravelIntentionForm() {
   const [values, setValues] = useState<TravelIntentionValues>(defaultValues);
@@ -102,7 +116,7 @@ export function TravelIntentionForm() {
   const errorFields = FIELD_ORDER.filter((f) => errors[f]);
 
   return (
-    <form noValidate aria-label="Create travel intention" onSubmit={onSubmit} className={`${card} flex flex-col gap-6`}>
+    <form noValidate aria-label="Create travel intention" onSubmit={onSubmit} className={`${card} flex flex-col gap-5`}>
       {errorFields.length > 0 ? (
         <div
           role="alert"
@@ -130,9 +144,9 @@ export function TravelIntentionForm() {
         </div>
       ) : null}
 
-      <fieldset className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0">
-        <legend className="mb-3 p-0 text-h3 text-content-primary">Route</legend>
-        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+      <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
+        <legend className="mb-2 p-0 text-h3 text-content-primary">Route</legend>
+        <div className={FIELD_ROW}>
           <TextInput
             id="ti-from"
             label="Starting location"
@@ -146,7 +160,7 @@ export function TravelIntentionForm() {
           <IconButton
             label="Swap locations"
             onClick={() => update({ ...values, from: values.to, to: values.from })}
-            className="justify-self-center sm:mt-7"
+            className="justify-self-center sm:col-start-2 sm:mt-7"
           >
             <SwapIcon className="sm:rotate-90" />
           </IconButton>
@@ -167,13 +181,17 @@ export function TravelIntentionForm() {
         </p>
       </fieldset>
 
-      <fieldset className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0">
-        <legend className="mb-3 p-0 text-h3 text-content-primary">When</legend>
-        <div className="grid gap-4 sm:grid-cols-2">
+      <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
+        <legend className="mb-2 p-0 text-h3 text-content-primary">When</legend>
+        <div className={FIELD_ROW}>
           <TextInput
             id="ti-date"
             type="date"
             label="Travel date"
+            leadingIcon={<CalendarIcon />}
+            className={PICKER_FIELD}
+            containerClassName="sm:col-start-1"
+            data-empty={values.date === ""}
             min={todayIST}
             value={values.date}
             onChange={(e) => set("date", e.target.value)}
@@ -183,16 +201,19 @@ export function TravelIntentionForm() {
           <TextInput
             id="ti-time"
             type="time"
-            label="Departure time"
+            label="Departure time (IST)"
+            leadingIcon={<ClockIcon />}
+            className={PICKER_FIELD}
+            containerClassName="sm:col-start-3"
+            data-empty={values.time === ""}
             value={values.time}
             onChange={(e) => set("time", e.target.value)}
             error={errors.time}
             required
           />
         </div>
-        <p className="text-caption text-content-secondary">Dates and times are in India Standard Time (IST).</p>
 
-        <div className="flex flex-col gap-4 rounded-vit-lg border border-line-default bg-surface-subtle p-4">
+        <div className="mt-2 flex flex-col gap-4 rounded-vit-lg border border-line-default bg-surface-subtle p-4">
           <Switch
             id="ti-flexible"
             label="Flexible timing"
@@ -230,13 +251,14 @@ export function TravelIntentionForm() {
         optional
         placeholder="e.g. I have two suitcases and would like to leave right after my last exam."
         helperText="Please don't share phone numbers or other personal details here."
+        rows={3}
         value={values.notes}
         maxLength={NOTES_MAX_LENGTH}
         onChange={(e) => set("notes", e.target.value)}
         error={errors.notes}
       />
 
-      <div className="flex flex-col-reverse gap-4 border-t border-line-default pt-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col-reverse gap-4 border-t border-line-default pt-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-caption text-content-secondary sm:max-w-xs">
           Creating a travel intention doesn&apos;t book transport.
         </p>

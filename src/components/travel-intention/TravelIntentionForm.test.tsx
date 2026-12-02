@@ -16,7 +16,7 @@ const type = (label: string, value: string) => fireEvent.change(field(label), { 
 function fillValid(extra: { to?: string; date?: string; time?: string } = {}) {
   type("Destination", extra.to ?? "Chennai Airport");
   type("Travel date", extra.date ?? "2026-12-05");
-  type("Departure time", extra.time ?? "06:30");
+  type("Departure time (IST)", extra.time ?? "06:30");
 }
 
 describe("TravelIntentionForm: initial state", () => {
@@ -42,6 +42,38 @@ describe("TravelIntentionForm: initial state", () => {
     expect(field("Travel date")).toHaveAttribute("min", "2026-12-02");
   });
 
+  it("shows leading calendar and clock icons and mutes the empty date/time like placeholders", () => {
+    render(<TravelIntentionForm />);
+    for (const label of ["Travel date", "Departure time (IST)"]) {
+      const input = field(label);
+      expect(input.parentElement!.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+      expect(input.className).toContain("pl-11");
+      expect(input).toHaveAttribute("data-empty", "true");
+      expect(input.className).toContain("data-[empty=true]:text-content-muted");
+    }
+    type("Travel date", "2026-12-05");
+    type("Departure time (IST)", "06:30");
+    expect(field("Travel date")).toHaveAttribute("data-empty", "false");
+    expect(field("Departure time (IST)")).toHaveAttribute("data-empty", "false");
+  });
+
+  it("aligns Route and When on the same 3-column template", () => {
+    render(<TravelIntentionForm />);
+    const template = "sm:grid-cols-[minmax(0,1fr)_3rem_minmax(0,1fr)]";
+    const routeRow = field("Starting location").closest("div.grid")!;
+    const whenRow = field("Travel date").closest("div.grid")!;
+    expect(routeRow.className).toContain(template);
+    expect(whenRow.className).toContain(template);
+    expect(field("Destination").closest("div.flex")!.className).not.toContain("col-start");
+    expect(field("Travel date").closest("div.flex")!.className).toContain("sm:col-start-1");
+    expect(field("Departure time (IST)").closest("div.flex")!.className).toContain("sm:col-start-3");
+  });
+
+  it("keeps the notes box compact (3 rows)", () => {
+    render(<TravelIntentionForm />);
+    expect(screen.getByLabelText("Additional preferences or notes")).toHaveAttribute("rows", "3");
+  });
+
   it("labels notes as optional with a 300 character limit", () => {
     render(<TravelIntentionForm />);
     expect(screen.getByText("Optional")).toBeInTheDocument();
@@ -60,11 +92,25 @@ describe("TravelIntentionForm: validation", () => {
       "Choose a departure time.",
     ]);
     expect(field("Destination")).toHaveFocus();
-    for (const label of ["Destination", "Travel date", "Departure time"]) {
+    for (const label of ["Destination", "Travel date", "Departure time (IST)"]) {
       expect(field(label)).toHaveAttribute("aria-invalid", "true");
     }
     expect(field("Destination")).toHaveAccessibleDescription("Enter a destination.");
     expect(field("Starting location")).not.toHaveAttribute("aria-invalid");
+  });
+
+  it("keeps danger styling on a focused invalid field and shows errors at 14px", () => {
+    render(<TravelIntentionForm />);
+    submit();
+    const dest = field("Destination");
+    expect(dest).toHaveFocus();
+    expect(dest.className).toContain("focus-within:border-line-danger");
+    expect(dest.className).toContain("focus-within:outline-line-danger");
+    expect(dest.className).not.toContain("focus-within:border-line-focus");
+    const message = document.getElementById("ti-to-message")!;
+    expect(message).toHaveTextContent("Enter a destination.");
+    expect(message.className).toContain("text-body-sm");
+    expect(message.className).not.toContain("text-caption");
   });
 
   it("summary links move focus to the field", () => {
@@ -81,7 +127,7 @@ describe("TravelIntentionForm: validation", () => {
     expect(field("Destination")).not.toHaveAttribute("aria-invalid");
     expect(screen.getByRole("alert")).not.toHaveTextContent("Enter a destination.");
     type("Travel date", "2026-12-05");
-    type("Departure time", "06:30");
+    type("Departure time (IST)", "06:30");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
@@ -97,9 +143,9 @@ describe("TravelIntentionForm: validation", () => {
     render(<TravelIntentionForm />);
     fillValid({ date: "2026-12-02", time: "10:30" });
     submit();
-    expect(field("Departure time")).toHaveAttribute("aria-invalid", "true");
-    type("Departure time", "10:31");
-    expect(field("Departure time")).not.toHaveAttribute("aria-invalid"); // error clears as soon as it is fixed
+    expect(field("Departure time (IST)")).toHaveAttribute("aria-invalid", "true");
+    type("Departure time (IST)", "10:31");
+    expect(field("Departure time (IST)")).not.toHaveAttribute("aria-invalid"); // error clears as soon as it is fixed
     submit();
     expect(screen.getByRole("heading", { name: "Preview of your travel intention" })).toBeInTheDocument();
   });
@@ -152,8 +198,8 @@ describe("TravelIntentionForm: flexible timing and travellers", () => {
     render(<TravelIntentionForm />);
     fireEvent.click(screen.getByRole("switch", { name: "Flexible timing" }));
     expect(screen.getByRole("switch", { name: "Flexible timing" })).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByRole("radio", { name: "± 1 hour" })).toBeChecked();
-    fireEvent.click(screen.getByRole("radio", { name: "± 2 hours" }));
+    expect(screen.getByRole("radio", { name: "1 hour" })).toBeChecked();
+    fireEvent.click(screen.getByRole("radio", { name: "2 hours" }));
     fillValid();
     submit();
     expect(screen.getByText("Flexible: ± 120 minutes")).toBeInTheDocument();

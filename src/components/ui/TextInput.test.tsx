@@ -63,4 +63,28 @@ describe("TextInput", () => {
     expect(screen.getByLabelText("Destination").className).toContain("pl-11");
     expect(screen.getByLabelText("Destination")).toHaveAccessibleName("Destination");
   });
+
+  it("layers the icon above the input (an input made position:relative would otherwise paint over it)", () => {
+    const { container } = render(<TextInput label="Travel date" leadingIcon={<SearchIcon />} className="relative" />);
+    expect(container.querySelector("svg")!.parentElement!.className).toContain("z-10");
+  });
+
+  it("error state: danger border and outline override the focus color, error text is 14px", () => {
+    render(<TextInput label="Destination" error="Enter a destination." />);
+    const input = screen.getByLabelText("Destination");
+    expect(input.className).toContain("border-line-danger");
+    expect(input.className).toContain("focus-within:border-line-danger");
+    expect(input.className).toContain("focus-within:outline-line-danger");
+    expect(input.className).not.toContain("focus-within:border-line-focus");
+    const message = screen.getByText("Enter a destination.");
+    expect(message.className).toContain("text-body-sm");
+  });
+
+  it("normal state: teal focus styling and 12px helper text", () => {
+    render(<TextInput label="Destination" helperText="City or station" />);
+    const input = screen.getByLabelText("Destination");
+    expect(input.className).toContain("focus-within:border-line-focus");
+    expect(input.className).not.toContain("focus-within:border-line-danger");
+    expect(screen.getByText("City or station").className).toContain("text-caption");
+  });
 });

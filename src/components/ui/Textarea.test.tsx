@@ -36,4 +36,14 @@ describe("Textarea", () => {
     fireEvent.change(field, { target: { value: "x" } });
     expect(onChange).toHaveBeenCalledTimes(1);
   });
+
+  it("error state: danger overrides focus styling and the message is 14px; helper stays 12px", () => {
+    const { rerender } = render(<Textarea label="Notes" value="" onChange={() => {}} maxLength={300} error="Too long" />);
+    const field = screen.getByLabelText("Notes");
+    expect(field.className).toContain("focus-visible:border-line-danger");
+    expect(field.className).not.toContain("focus-visible:border-line-focus");
+    expect(screen.getByText("Too long").className).toContain("text-body-sm");
+    rerender(<Textarea label="Notes" value="" onChange={() => {}} maxLength={300} helperText="Be brief" />);
+    expect(screen.getByText("Be brief").className).toContain("text-caption");
+  });
 });

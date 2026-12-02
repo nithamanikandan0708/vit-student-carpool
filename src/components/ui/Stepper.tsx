@@ -42,7 +42,7 @@ export function Stepper({ label, value, min, max, onValueChange, hint, error, id
       <span id={labelId} className="text-label text-content-primary">
         {label}
       </span>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           aria-label="Decrease"
@@ -64,10 +64,15 @@ export function Stepper({ label, value, min, max, onValueChange, hint, error, id
         >
           <PlusIcon />
         </button>
+        {!error && hint ? (
+          <p id={messageId} className="ml-1 text-caption text-content-secondary">
+            {hint}
+          </p>
+        ) : null}
       </div>
-      {message ? (
-        <p id={messageId} className={["text-caption", error ? "text-status-danger-text" : "text-content-secondary"].join(" ")}>
-          {message}
+      {error ? (
+        <p id={messageId} className="text-body-sm text-status-danger-text">
+          {error}
         </p>
       ) : null}
     </div>

@@ -52,4 +52,16 @@ describe("Stepper", () => {
     setup(2);
     expect(screen.getByText("2")).toHaveAttribute("aria-live", "polite");
   });
+
+  it("shows the hint inline beside the buttons, and an error below at 14px", () => {
+    const { rerender } = render(<Stepper label="Total" value={2} min={1} max={6} onValueChange={() => {}} hint="Up to 6" />);
+    const hint = screen.getByText("Up to 6");
+    expect(hint.parentElement).toBe(screen.getByRole("button", { name: "Increase" }).parentElement); // same row
+    expect(hint.className).toContain("text-caption");
+    rerender(<Stepper label="Total" value={2} min={1} max={6} onValueChange={() => {}} hint="Up to 6" error="Choose 1 to 6" />);
+    expect(screen.queryByText("Up to 6")).not.toBeInTheDocument();
+    const error = screen.getByText("Choose 1 to 6");
+    expect(error.className).toContain("text-body-sm");
+    expect(screen.getByRole("group", { name: "Total" })).toHaveAccessibleDescription("Choose 1 to 6");
+  });
 });

@@ -36,4 +36,19 @@ describe("Create travel intention page", () => {
   it("sets a page title", () => {
     expect(metadata.title).toBe("Create travel intention · VIT Carpool");
   });
+
+  it("uses a 24px mobile h1 that returns to the 32px H1 style from the sm breakpoint", () => {
+    render(<NewTravelIntentionPage />);
+    const h1 = screen.getByRole("heading", { level: 1 });
+    expect(h1.className).toContain("text-h2");
+    expect(h1.className).toContain("sm:text-h1");
+    expect(h1.className).toContain("font-bold");
+  });
+
+  it("keeps the how-it-works column sticky on desktop", () => {
+    render(<NewTravelIntentionPage />);
+    const column = screen.getByRole("heading", { name: "How matching will work" }).closest("section")!.parentElement!;
+    expect(column.className).toContain("lg:sticky");
+    expect(column.className).toContain("lg:top-8");
+  });
 });

@@ -52,9 +52,11 @@ export function Textarea({
         className={[
           "w-full resize-y rounded-vit-md border bg-surface-page px-4 py-3 text-body text-content-primary",
           "placeholder:text-content-muted",
-          "focus-visible:border-line-focus focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-line-focus",
+          "focus-visible:outline-2 focus-visible:-outline-offset-1",
           "disabled:cursor-not-allowed disabled:border-line-default disabled:bg-surface-disabled disabled:text-content-disabled disabled:placeholder:text-content-disabled",
-          error ? "border-line-danger" : "border-line-input",
+          error
+            ? "border-line-danger focus-visible:border-line-danger focus-visible:outline-line-danger"
+            : "border-line-input focus-visible:border-line-focus focus-visible:outline-line-focus",
           className,
         ]
           .filter(Boolean)
@@ -63,7 +65,7 @@ export function Textarea({
       />
       <div className="flex items-start justify-between gap-4">
         {message ? (
-          <p id={messageId} className={["text-caption", error ? "text-status-danger-text" : "text-content-secondary"].join(" ")}>
+          <p id={messageId} className={error ? "text-body-sm text-status-danger-text" : "text-caption text-content-secondary"}>
             {message}
           </p>
         ) : (

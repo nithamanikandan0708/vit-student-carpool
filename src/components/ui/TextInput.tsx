@@ -40,7 +40,7 @@ export function TextInput({
         {leadingIcon ? (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute left-4 top-1/2 flex -translate-y-1/2 text-icon-muted"
+            className="pointer-events-none absolute left-4 top-1/2 z-10 flex -translate-y-1/2 text-icon-muted"
           >
             {leadingIcon}
           </span>
@@ -53,9 +53,14 @@ export function TextInput({
           className={[
             "min-h-12 w-full rounded-vit-md border bg-surface-page px-4 py-3 text-body text-content-primary",
             "placeholder:text-content-muted",
-            "focus-visible:border-line-focus focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-line-focus",
+            // focus-within (not focus-visible): the native date/time picker button lives in the input's shadow
+            // tree and never matches :focus on the input, which would leave that tab stop with no ring.
+            "focus-within:outline-2 focus-within:-outline-offset-1",
             "disabled:cursor-not-allowed disabled:border-line-default disabled:bg-surface-disabled disabled:text-content-disabled disabled:placeholder:text-content-disabled",
-            error ? "border-line-danger" : "border-line-input",
+            // An invalid field keeps danger styling while focused (the teal focus color would hide the error).
+            error
+              ? "border-line-danger focus-within:border-line-danger focus-within:outline-line-danger"
+              : "border-line-input focus-within:border-line-focus focus-within:outline-line-focus",
             leadingIcon ? "pl-11" : "",
             className,
           ]
@@ -68,7 +73,7 @@ export function TextInput({
         <p
           id={messageId}
           // Helper/error text stays readable (4.5:1) even when the field is disabled: it is not a disabled control.
-          className={["text-caption", error ? "text-status-danger-text" : "text-content-secondary"].join(" ")}
+          className={error ? "text-body-sm text-status-danger-text" : "text-caption text-content-secondary"}
         >
           {message}
         </p>
