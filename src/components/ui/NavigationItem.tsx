@@ -6,15 +6,26 @@ export type NavigationItemProps = Omit<ComponentProps<typeof Link>, "children"> 
   icon?: ReactNode;
   /** Marks the current page: sets aria-current="page" and the selected style. */
   selected?: boolean;
+  /** "vertical" stacks the icon above the label (mobile bottom tab bar). */
+  orientation?: "horizontal" | "vertical";
   children: ReactNode;
 };
 
-export function NavigationItem({ icon, selected = false, className, children, ...props }: NavigationItemProps) {
+export function NavigationItem({
+  icon,
+  selected = false,
+  orientation = "horizontal",
+  className,
+  children,
+  ...props
+}: NavigationItemProps) {
+  const vertical = orientation === "vertical";
   return (
     <Link
       aria-current={selected ? "page" : undefined}
       className={[
-        "flex min-h-11 w-full items-center gap-3 rounded-vit-md px-4 py-3 text-label transition-colors",
+        "flex w-full items-center rounded-vit-md transition-colors",
+        vertical ? "min-h-14 flex-col justify-center gap-1 px-1 py-2 text-label-sm" : "min-h-11 gap-3 px-4 py-3 text-label",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus",
         selected
           ? "bg-surface-accent-subtle text-content-accent"
@@ -26,7 +37,7 @@ export function NavigationItem({ icon, selected = false, className, children, ..
       {...props}
     >
       {icon}
-      <span className="min-w-0 flex-1">{children}</span>
+      <span className={vertical ? "text-center" : "min-w-0 flex-1"}>{children}</span>
     </Link>
   );
 }

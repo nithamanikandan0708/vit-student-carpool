@@ -38,4 +38,12 @@ describe("NavigationItem", () => {
     rerender(<NavigationItem href="/p" selected>P</NavigationItem>);
     expect(screen.getByRole("link").className).toContain("bg-surface-accent-subtle");
   });
+
+  it("supports a vertical (tab bar) orientation", () => {
+    const { rerender } = render(<NavigationItem href="/p">P</NavigationItem>);
+    expect(screen.getByRole("link").className).toContain("min-h-11");
+    rerender(<NavigationItem href="/p" orientation="vertical">P</NavigationItem>);
+    expect(screen.getByRole("link").className).toContain("flex-col");
+    expect(screen.getByRole("link").className).toContain("min-h-14");
+  });
 });

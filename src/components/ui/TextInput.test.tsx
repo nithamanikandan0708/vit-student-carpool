@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { SearchIcon } from "./icons";
 import { TextInput } from "./TextInput";
 
 describe("TextInput", () => {
@@ -54,5 +55,12 @@ describe("TextInput", () => {
   it("gives two inputs distinct ids when none are provided", () => {
     render(<><TextInput label="A" /><TextInput label="B" /></>);
     expect(screen.getByLabelText("A").id).not.toBe(screen.getByLabelText("B").id);
+  });
+
+  it("renders a decorative leading icon and pads the text clear of it", () => {
+    const { container } = render(<TextInput label="Destination" leadingIcon={<SearchIcon />} />);
+    expect(container.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByLabelText("Destination").className).toContain("pl-11");
+    expect(screen.getByLabelText("Destination")).toHaveAccessibleName("Destination");
   });
 });

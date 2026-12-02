@@ -52,10 +52,15 @@ const uiPairs: Pair[] = [
   ["--color-icon-default", "--color-bg-page", "nav and field icons"],
   ["--color-icon-muted", "--color-bg-page", "search icon"],
   ["--color-icon-accent", "--color-bg-accent-subtle", "selected nav icon"],
+  ["--color-bg-control-off", "--color-bg-page", "switch track (off)"],
+  ["--color-bg-accent", "--color-bg-page", "switch track (on)"],
+  ["--color-bg-page", "--color-bg-control-off", "switch knob on off-track"],
+  ["--color-bg-page", "--color-bg-accent", "switch knob on on-track"],
+  ["--color-border-focus", "--color-bg-accent-subtle", "selected chip border"],
 ];
 
 describe("components use the accessible field border token", () => {
-  it.each(["TextInput", "SearchField"])("%s uses border-line-input, not border-line-strong", (name) => {
+  it.each(["TextInput", "SearchField", "Textarea", "Stepper", "ChipGroup"])("%s uses border-line-input, not border-line-strong", (name) => {
     const src = readFileSync(`src/components/ui/${name}.tsx`, "utf8");
     expect(src).toContain("border-line-input");
     expect(src).not.toContain("border-line-strong");
