@@ -43,7 +43,7 @@ export function TextInput({
           "placeholder:text-content-muted",
           "focus-visible:border-line-focus focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-line-focus",
           "disabled:cursor-not-allowed disabled:border-line-default disabled:bg-surface-disabled disabled:text-content-disabled disabled:placeholder:text-content-disabled",
-          error ? "border-line-danger" : "border-line-strong",
+          error ? "border-line-danger" : "border-line-input",
           className,
         ]
           .filter(Boolean)
@@ -53,7 +53,8 @@ export function TextInput({
       {message ? (
         <p
           id={messageId}
-          className={["text-caption", error ? "text-status-danger-text" : disabled ? "text-content-disabled" : "text-content-secondary"].join(" ")}
+          // Helper/error text stays readable (4.5:1) even when the field is disabled: it is not a disabled control.
+          className={["text-caption", error ? "text-status-danger-text" : "text-content-secondary"].join(" ")}
         >
           {message}
         </p>

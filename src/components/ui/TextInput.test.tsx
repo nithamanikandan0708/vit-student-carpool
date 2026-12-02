@@ -44,6 +44,13 @@ describe("TextInput", () => {
     expect(screen.getByLabelText("Destination")).toBeDisabled();
   });
 
+  it("keeps helper text readable (not the disabled grey) when the field is disabled", () => {
+    render(<TextInput label="Notes" disabled helperText="Unavailable right now" />);
+    const helper = screen.getByText("Unavailable right now");
+    expect(helper.className).toContain("text-content-secondary");
+    expect(helper.className).not.toContain("text-content-disabled");
+  });
+
   it("gives two inputs distinct ids when none are provided", () => {
     render(<><TextInput label="A" /><TextInput label="B" /></>);
     expect(screen.getByLabelText("A").id).not.toBe(screen.getByLabelText("B").id);

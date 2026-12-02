@@ -19,3 +19,18 @@ against Figma when access is available.
 | Spacing | Tailwind defaults | Figma 4/8/12/16/24/32/48/64 = Tailwind `1/2/3/4/6/8/12/16`. |
 
 Light theme only (no dark mode yet).
+
+## Accessibility checks
+
+`src/design/contrast.test.ts` reads the real tokens from `globals.css`, resolves
+the `var()` chains and asserts WCAG AA for the combinations the components use:
+4.5:1 for text and 3:1 for field borders, focus indicators and meaningful icons.
+Disabled controls are exempt under WCAG. An axe-core e2e check
+(`e2e/a11y.spec.ts`) verifies the rendered pages.
+
+### Deviation from Figma
+
+Figma's `color/border/strong` (gray-300) is only ~1.5:1 against white, which
+fails WCAG 1.4.11 for text input and search field boundaries. The code uses a
+new `--color-border-input` (gray-500, ~4.8:1, utility `border-line-input`) for
+fields. **Update the Figma Input/Search Field stroke to match.**

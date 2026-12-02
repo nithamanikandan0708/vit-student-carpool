@@ -125,6 +125,8 @@
 
   --color-border-default: var(--color-vit-gray-200);
   --color-border-strong: var(--color-vit-gray-300);
+  /* Field boundaries need >= 3:1 (WCAG 1.4.11); border-strong (gray-300) is only 1.5:1. */
+  --color-border-input: var(--color-vit-gray-500);
   --color-border-primary: var(--color-vit-navy-800);
   --color-border-focus: var(--color-vit-teal-600);
   --color-border-danger: var(--color-vit-red-700);
@@ -143,7 +145,7 @@
 
 /* 3. Utility-friendly names: bg-surface-*, text-content-*, border-line-*, ... */
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
   --color-surface-page: var(--color-bg-page);
   --color-surface-subtle: var(--color-bg-subtle);
@@ -166,6 +168,7 @@
 
   --color-line-default: var(--color-border-default);
   --color-line-strong: var(--color-border-strong);
+  --color-line-input: var(--color-border-input);
   --color-line-primary: var(--color-border-primary);
   --color-line-focus: var(--color-border-focus);
   --color-line-danger: var(--color-border-danger);

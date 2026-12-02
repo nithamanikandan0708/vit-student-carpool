@@ -22,7 +22,7 @@ export function SearchField({
       className={[
         "flex min-h-12 w-full items-center gap-2 rounded-vit-full border px-4 text-icon-muted",
         "focus-within:border-line-focus focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-line-focus",
-        disabled ? "border-line-default bg-surface-disabled" : "border-line-strong bg-surface-page",
+        disabled ? "border-line-default bg-surface-disabled" : "border-line-input bg-surface-page",
         containerClassName,
       ]
         .filter(Boolean)

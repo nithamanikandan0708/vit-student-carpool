@@ -44,4 +44,4 @@ Copy `.env.example` to `.env.local` for Supabase settings.
 
 ## Design system
 
-Preview tokens and components at `/design-system`. Token notes (provisional, not freshly verified against Figma): `docs/design-tokens.md`.
+Preview tokens and components at `/design-system` (development and test only; production returns 404). Inter is bundled locally via `@fontsource-variable/inter`, so builds need no network. Token notes (provisional, not freshly verified against Figma): `docs/design-tokens.md`.

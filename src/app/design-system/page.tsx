@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
@@ -63,7 +64,9 @@ function Swatch({ cssVar, label }: { cssVar: string; label: string }) {
   );
 }
 
+/** Internal preview: available in development and test only; production responds 404. */
 export default function DesignSystemPage() {
+  if (process.env.NODE_ENV === "production") notFound();
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-10 sm:px-8">
       <header className="flex flex-col gap-3">
