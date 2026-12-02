@@ -1,26 +1,189 @@
 @import "tailwindcss";
 
+/*
+ * VIT Carpool design tokens.
+ * Source: Figma "VIT Carpool – UI Design" > Design System page.
+ * PROVISIONAL: values were transcribed from the previously reported Figma
+ * tokens and have NOT been freshly re-verified against the live file
+ * (Figma MCP was rate-limited). See docs/design-tokens.md.
+ *
+ * Layers:
+ *   1. Primitives   --color-vit-*          (namespaced; Tailwind's palette is untouched)
+ *   2. Semantic     --color-bg-page ...    (same names as the Figma code syntax)
+ *   3. Utilities    surface-* / content-* / line-* / icon-* / status-*
+ */
+
+@theme static {
+  /* 1. Primitives (static: always emitted, because semantic tokens reference them via var()) */
+  --color-vit-navy-50: #eef2f8;
+  --color-vit-navy-100: #d5deee;
+  --color-vit-navy-200: #aabbdb;
+  --color-vit-navy-300: #7c93be;
+  --color-vit-navy-400: #4f6ba0;
+  --color-vit-navy-500: #2e4a82;
+  --color-vit-navy-600: #1f3866;
+  --color-vit-navy-700: #152a50;
+  --color-vit-navy-800: #0f1f3d;
+  --color-vit-navy-900: #0a1530;
+
+  --color-vit-teal-50: #e6faf8;
+  --color-vit-teal-100: #c2f2ec;
+  --color-vit-teal-300: #5ed6c7;
+  --color-vit-teal-500: #14b8a6;
+  --color-vit-teal-600: #0d9488;
+  --color-vit-teal-700: #0f766e;
+  --color-vit-teal-800: #115e59;
+
+  --color-vit-gray-50: #f8fafc;
+  --color-vit-gray-100: #f1f5f9;
+  --color-vit-gray-200: #e2e8f0;
+  --color-vit-gray-300: #cbd5e1;
+  --color-vit-gray-400: #94a3b8;
+  --color-vit-gray-500: #64748b;
+  --color-vit-gray-600: #475569;
+  --color-vit-gray-700: #334155;
+  --color-vit-gray-800: #1e293b;
+  --color-vit-gray-900: #0f172a;
+
+  --color-vit-green-50: #ecfdf3;
+  --color-vit-green-700: #047857;
+  --color-vit-amber-50: #fffbeb;
+  --color-vit-amber-700: #b45309;
+  --color-vit-red-50: #fef2f2;
+  --color-vit-red-700: #b91c1c;
+
+  /* Radius (namespaced: Tailwind's rounded-* scale is untouched) */
+  --radius-vit-sm: 4px;
+  --radius-vit-md: 8px;
+  --radius-vit-lg: 12px;
+  --radius-vit-xl: 16px;
+  --radius-vit-full: 999px;
+
+  /* Elevation */
+  --shadow-vit-card: 0 1px 3px rgb(15 23 42 / 0.08), 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow-vit-raised: 0 4px 12px rgb(15 23 42 / 0.1), 0 2px 4px rgb(15 23 42 / 0.06);
+  --shadow-vit-overlay: 0 12px 32px rgb(15 23 42 / 0.16), 0 4px 8px rgb(15 23 42 / 0.08);
+
+  /* Typography (Inter) – font size / line height / weight per Figma text style */
+  --text-display: 2.5rem;
+  --text-display--line-height: 3rem;
+  --text-display--font-weight: 700;
+  --text-h1: 2rem;
+  --text-h1--line-height: 2.5rem;
+  --text-h1--font-weight: 700;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 2rem;
+  --text-h2--font-weight: 600;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.75rem;
+  --text-h3--font-weight: 600;
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.75rem;
+  --text-body-lg--font-weight: 400;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-body--font-weight: 400;
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.25rem;
+  --text-body-sm--font-weight: 400;
+  --text-label-lg: 1rem;
+  --text-label-lg--line-height: 1.5rem;
+  --text-label-lg--font-weight: 600;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.25rem;
+  --text-label--font-weight: 600;
+  --text-label-sm: 0.75rem;
+  --text-label-sm--line-height: 1rem;
+  --text-label-sm--font-weight: 500;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-caption--font-weight: 400;
+}
+
+/* 2. Semantic tokens – names match the Figma variable code syntax, e.g. var(--color-bg-primary) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  --color-bg-page: #ffffff;
+  --color-bg-subtle: var(--color-vit-gray-50);
+  --color-bg-muted: var(--color-vit-gray-100);
+  --color-bg-primary: var(--color-vit-navy-800);
+  --color-bg-primary-hover: var(--color-vit-navy-700);
+  --color-bg-primary-subtle: var(--color-vit-navy-50);
+  --color-bg-accent: var(--color-vit-teal-600);
+  --color-bg-accent-subtle: var(--color-vit-teal-50);
+  --color-bg-disabled: var(--color-vit-gray-100);
+  --color-bg-control-off: var(--color-vit-gray-500);
+
+  --color-text-primary: var(--color-vit-gray-900);
+  --color-text-secondary: var(--color-vit-gray-600);
+  --color-text-muted: var(--color-vit-gray-500);
+  --color-text-on-primary: #ffffff;
+  --color-text-accent: var(--color-vit-teal-700);
+  --color-text-brand: var(--color-vit-navy-800);
+  --color-text-disabled: var(--color-vit-gray-400);
+
+  --color-border-default: var(--color-vit-gray-200);
+  --color-border-strong: var(--color-vit-gray-300);
+  --color-border-primary: var(--color-vit-navy-800);
+  --color-border-focus: var(--color-vit-teal-600);
+  --color-border-danger: var(--color-vit-red-700);
+
+  --color-icon-default: var(--color-vit-gray-600);
+  --color-icon-muted: var(--color-vit-gray-500);
+  --color-icon-accent: var(--color-vit-teal-700);
+
+  --color-status-success-bg: var(--color-vit-green-50);
+  --color-status-success-text: var(--color-vit-green-700);
+  --color-status-warning-bg: var(--color-vit-amber-50);
+  --color-status-warning-text: var(--color-vit-amber-700);
+  --color-status-danger-bg: var(--color-vit-red-50);
+  --color-status-danger-text: var(--color-vit-red-700);
 }
 
+/* 3. Utility-friendly names: bg-surface-*, text-content-*, border-line-*, ... */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-surface-page: var(--color-bg-page);
+  --color-surface-subtle: var(--color-bg-subtle);
+  --color-surface-muted: var(--color-bg-muted);
+  --color-surface-primary: var(--color-bg-primary);
+  --color-surface-primary-hover: var(--color-bg-primary-hover);
+  --color-surface-primary-subtle: var(--color-bg-primary-subtle);
+  --color-surface-accent: var(--color-bg-accent);
+  --color-surface-accent-subtle: var(--color-bg-accent-subtle);
+  --color-surface-disabled: var(--color-bg-disabled);
+  --color-surface-control-off: var(--color-bg-control-off);
+
+  --color-content-primary: var(--color-text-primary);
+  --color-content-secondary: var(--color-text-secondary);
+  --color-content-muted: var(--color-text-muted);
+  --color-content-on-primary: var(--color-text-on-primary);
+  --color-content-accent: var(--color-text-accent);
+  --color-content-brand: var(--color-text-brand);
+  --color-content-disabled: var(--color-text-disabled);
+
+  --color-line-default: var(--color-border-default);
+  --color-line-strong: var(--color-border-strong);
+  --color-line-primary: var(--color-border-primary);
+  --color-line-focus: var(--color-border-focus);
+  --color-line-danger: var(--color-border-danger);
+
+  --color-icon-default: var(--color-icon-default);
+  --color-icon-muted: var(--color-icon-muted);
+  --color-icon-accent: var(--color-icon-accent);
+
+  --color-status-success-bg: var(--color-status-success-bg);
+  --color-status-success-text: var(--color-status-success-text);
+  --color-status-warning-bg: var(--color-status-warning-bg);
+  --color-status-warning-text: var(--color-status-warning-text);
+  --color-status-danger-bg: var(--color-status-danger-bg);
+  --color-status-danger-text: var(--color-status-danger-text);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg-page);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
 }
