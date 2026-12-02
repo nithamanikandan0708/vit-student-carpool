@@ -41,3 +41,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 E2E needs a browser: `npx playwright install chromium`, or set `PW_CHROMIUM_PATH` to an existing Chromium binary.
 Copy `.env.example` to `.env.local` for Supabase settings.
+
+## Design system
+
+Preview tokens and components at `/design-system`. Token notes (provisional, not freshly verified against Figma): `docs/design-tokens.md`.
